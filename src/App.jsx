@@ -1,17 +1,15 @@
 import { useState } from 'react';
 
-function App() {
-  const [task, setTask] = useState('');
+export default function App() {
   const [tasks, setTasks] = useState([]);
+  const [newTask, setNewTask] = useState('');
+  const [editIdx, setEditIdx] = useState(null);
+  const [editVal, setEditVal] = useState('');
 
   const addTask = () => {
-    setTasks([...tasks, task]);
-    setTask('');
-  };
-
-  const deleteTask = (taskToDelete) => {
-    const newTasks = tasks.filter(t => t !== taskToDelete);
-    setTasks(newTasks);
+    if (!newTask.trim()) return;
+    setTasks([...tasks, newTask]);
+    setNewTask('');
   };
 
   return (
@@ -19,22 +17,47 @@ function App() {
       <h2>لیست فعالیت‌ها</h2>
 
       <input
-        type="text"
-        value={task}
-        onChange={(e) => setTask(e.target.value)}
-        placeholder="یک فعالیت جدید وارد کنید"/>
+        value={newTask}
+        onChange={e => setNewTask(e.target.value)}
+        placeholder="فعالیت جدید..."
+      />
       <button onClick={addTask}>افزودن</button>
 
       <ul>
-        {tasks.map((task, index) => (
-          <li key={index}>
-            {task}
-            <button onClick={() => deleteTask(task)}>حذف</button>
-          </li>
-        ))}
+        {tasks.map((task, i) =>
+          editIdx === i ? (
+            <li key={i}>
+              <input
+                value={editVal}
+                onChange={e => setEditVal(e.target.value)}
+              />
+              <button onClick={() => {
+                const updated = [...tasks];
+                updated[i] = editVal;
+                setTasks(updated);
+                setEditIdx(null);
+              }}>
+                ذخیره
+              </button>
+            </li>
+          ) : (
+            <li key={i}>
+              {task}
+              <button onClick={() => {
+                setTasks(tasks.filter((_, idx) => idx !== i));
+              }}>
+                حذف
+              </button>
+              <button onClick={() => {
+                setEditIdx(i);
+                setEditVal(task);
+              }}>
+                ویرایش
+              </button>
+            </li>
+          )
+        )}
       </ul>
     </div>
   );
 }
-
-export default App;
